@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Matematika Kelas 5 - Pengolahan Data</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Container Utama */
+        .cbt-container {
+            width: 95%;
+            max-width: 800px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Halaman Login */
+        .login-box { text-align: center; }
+        .login-box h2 { color: var(--primary); margin-bottom: 20px; }
+        input[type="text"], input[type="password"] {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        /* Header CBT */
+        .cbt-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Soal & Pilihan */
+        .question-box { margin-bottom: 30px; }
+        .question-text { font-size: 1.2em; font-weight: bold; margin-bottom: 15px; display: block; }
+        .options-group { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .option:hover { background: #eef7ff; border-color: var(--secondary); }
+        .option input { margin-right: 15px; }
+
+        /* Navigasi */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-next { background: var(--secondary); color: white; }
+        .btn-prev { background: #95a5a6; color: white; }
+        .btn-submit { background: var(--success); color: white; }
+
+        /* Hasil */
+        #result-page { text-align: center; }
+        .score { font-size: 3em; color: var(--secondary); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="cbt-container">
+        <div id="login-page" class="login-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/3413/3413390.png" width="80" alt="Logo">
+            <h2>LOGIN SISWA</h2>
+            <p>Ujian Matematika: Pengolahan Data</p>
+            <input type="text" id="student-name" placeholder="Nama Lengkap Siswa" required><br>
+            <input type="text" id="exam-code" placeholder="Kode Ujian (Contoh: MTK5)" required><br>
+            <button class="btn-next" style="width: 85%; margin-top: 20px;" onclick="startExam()">MASUK UJIAN</button>
+        </div>
+
+        <div id="exam-page" class="hidden">
+            <div class="cbt-header">
+                <div><strong id="display-name"></strong></div>
+                <div>Waktu: <span id="timer">30:00</span></div>
+            </div>
+
+            <div id="question-container">
+                </div>
+
+            <div class="navigation">
+                <button id="prev-btn" class="btn-prev hidden" onclick="changeQuestion(-1)">Sebelumnya</button>
+                <button id="next-btn" class="btn-next" onclick="changeQuestion(1)">Selanjutnya</button>
+                <button id="submit-btn" class="btn-submit hidden" onclick="finishExam()">Selesai & Kirim</button>
+            </div>
+        </div>
+
+        <div id="result-page" class="hidden">
+            <h2>Ujian Selesai!</h2>
+            <p>Terima kasih telah mengerjakan ujian dengan jujur.</p>
+            <div class="score" id="final-score">0</div>
+            <p>Skor Anda</p>
+            <button class="btn-prev" onclick="location.reload()">Kembali ke Login</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Kumpulan informasi yang diperoleh dari pengamatan disebut...", a: ["Fakta", "Data", "Cerita", "Catatan"], correct: 1 },
+            { q: "Teknik pengumpulan data dengan daftar pertanyaan tertulis disebut...", a: ["Wawancara", "Observasi", "Kuesioner", "Dokumentasi"], correct: 2 },
+            { q: "Simbol turus '卌 ||' menunjukkan jumlah...", a: ["5", "6", "7", "8"], correct: 2 },
+            { q: "Data ukuran sepatu: 34, 32, 34, 35, 34. Nilai yang paling banyak muncul adalah...", a: ["32", "33", "34", "35"], correct: 2 },
+            { q: "Jika 1 simbol mewakili 10 orang, 3 simbol mewakili...", a: ["10", "20", "30", "40"], correct: 2 },
+            // ... Soal dilanjutkan sampai 25 (disingkat untuk contoh kode)
+        ];
+
+        // Tambahkan soal sisa secara otomatis agar mencapai 25 untuk simulasi
+        for(let i=6; i<=25; i++) {
+            questions.push({
+                q: `Pertanyaan Nomor ${i}: Apa fungsi utama dari penyajian data dalam bentuk diagram?`,
+                a: ["Menyembunyikan data", "Mempercantik kertas", "Mempermudah membaca informasi", "Menambah jumlah data"],
+                correct: 2
+            });
+        }
+
+        let currentIdx = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function startExam() {
+            const name = document.getElementById('student-name').value;
+            if(!name) return alert("Silakan masukkan nama!");
+            
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('exam-page').classList.remove('hidden');
+            document.getElementById('display-name').innerText = "Siswa: " + name;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const container = document.getElementById('question-container');
+            const item = questions[currentIdx];
+            
+            let html = `
+                <div class="question-box">
+                    <span class="question-text">Soal ${currentIdx + 1} dari ${questions.length}</span>
+                    <p>${item.q}</p>
+                    <div class="options-group">
+            `;
+            
+            item.a.forEach((opt, i) => {
+                const checked = userAnswers[currentIdx] === i ? 'checked' : '';
+                html += `
+                    <label class="option">
+                        <input type="radio" name="q${currentIdx}" value="${i}" ${checked} onclick="saveAnswer(${i})">
+                        ${String.fromCharCode(65 + i)}. ${opt}
+                    </label>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+
+            // Update Navigasi
+            document.getElementById('prev-btn').classList.toggle('hidden', currentIdx === 0);
+            document.getElementById('next-btn').classList.toggle('hidden', currentIdx === questions.length - 1);
+            document.getElementById('submit-btn').classList.toggle('hidden', currentIdx !== questions.length - 1);
+        }
+
+        function saveAnswer(val) {
+            userAnswers[currentIdx] = val;
+        }
+
+        function changeQuestion(step) {
+            currentIdx += step;
+            showQuestion();
+        }
+
+        function finishExam() {
+            if(confirm("Apakah Anda yakin ingin mengakhiri ujian?")) {
+                let correctCount = 0;
+                userAnswers.forEach((ans, i) => {
+                    if(ans === questions[i].correct) correctCount++;
+                });
+
+                const finalScore = (correctCount / questions.length) * 100;
+                document.getElementById('exam-page').classList.add('hidden');
+                document.getElementById('result-page').classList.remove('hidden');
+                document.getElementById('final-score').innerText = Math.round(finalScore);
+            }
+        }
+    </script>
+</body>
+</html>
